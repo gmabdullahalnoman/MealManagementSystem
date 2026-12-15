@@ -5,6 +5,11 @@ target/
 !**/src/test/**/target/
 
 application-local.properties
+.mvn
+.gitignore
+.gitattributes
+mvnw.cmd
+mvnw
 
 ### STS ###
 .apt_generated
