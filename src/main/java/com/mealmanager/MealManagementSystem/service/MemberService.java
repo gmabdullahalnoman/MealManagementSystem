@@ -173,6 +173,15 @@ public class MemberService {
         }
     }
 
+    public MemberResponse activateMember(Long id) {
+
+        Member member = findMemberById(id);
+
+        member.setIsActive(true);
+
+        return mapToResponse(memberRepository.save(member));
+    }
+
     // Check duplicate email when updating
     private void checkDuplicateEmailExcludingMember(
             Long mealGroupId, String email, Long memberId) {
