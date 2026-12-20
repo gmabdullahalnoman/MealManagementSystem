@@ -243,7 +243,7 @@ public class PeriodService {
 
         Period period = findPeriodById(id);
 
-        if ("active".equals(period.getStatus())) {
+        if ("active".equalsIgnoreCase(period.getStatus())) {
             throw new BadRequestException(
                     "Period is already active."
             );
