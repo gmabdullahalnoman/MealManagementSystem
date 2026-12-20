@@ -238,6 +238,27 @@ public class PeriodService {
                 });
     }
 
+    // Activate closed period
+    public PeriodResponse activatePeriod(Long id) {
+
+        Period period = findPeriodById(id);
+
+        if ("active".equals(period.getStatus())) {
+            throw new BadRequestException(
+                    "Period is already active."
+            );
+        }
+
+        closeExistingActivePeriod(
+                period.getMealGroup().getId(),
+                id
+        );
+
+        period.setStatus("active");
+
+        return mapToResponse(periodRepository.save(period));
+    }
+
     // Entity to Response DTO
     private PeriodResponse mapToResponse(Period period) {
 
