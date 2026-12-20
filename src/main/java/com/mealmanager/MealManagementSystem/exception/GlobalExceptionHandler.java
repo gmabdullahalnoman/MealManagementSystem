@@ -1,6 +1,7 @@
 package com.mealmanager.MealManagementSystem.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -75,6 +76,10 @@ public class GlobalExceptionHandler {
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining(", "));
 
+        if (message.isBlank()) {
+            message = "Request validation failed. Please check your input.";
+        }
+
         return buildResponse(
                 HttpStatus.BAD_REQUEST,
                 message,
@@ -140,5 +145,17 @@ public class GlobalExceptionHandler {
                 "HTTP method not supported for this endpoint.",
                 request
         );
+    }
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(
+            ConstraintViolationException ex,
+            HttpServletRequest request) {
+
+        String message = ex.getConstraintViolations()
+                .stream()
+                .map(v -> v.getPropertyPath() + ": " + v.getMessage())
+                .collect(Collectors.joining(", "));
+
+        return buildResponse(HttpStatus.BAD_REQUEST, message, request);
     }
 }
