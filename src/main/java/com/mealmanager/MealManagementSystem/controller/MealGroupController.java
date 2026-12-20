@@ -6,6 +6,9 @@ import com.mealmanager.MealManagementSystem.dto.MealGroupResponse;
 import com.mealmanager.MealManagementSystem.service.MealGroupService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import org.springframework.validation.annotation.Validated;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Validated
 @RestController
 @RequestMapping("/api/v1/meal-groups")
 @RequiredArgsConstructor
@@ -41,7 +45,7 @@ public class MealGroupController {
     // Get meal group by ID
     @GetMapping("/{id}")
     public ResponseEntity<MealGroupResponse> getGroupById(
-            @PathVariable Long id) {
+            @PathVariable @Positive Long id) {
 
         return ResponseEntity.ok(mealGroupService.getGroupById(id));
     }
@@ -49,17 +53,17 @@ public class MealGroupController {
     // Get meal group by invite code
     @GetMapping("/invite/{inviteCode}")
     public ResponseEntity<MealGroupResponse> getGroupByInviteCode(
-            @PathVariable String inviteCode) {
+            @PathVariable @NotBlank String inviteCode) {
 
         return ResponseEntity.ok(
-                mealGroupService.getGroupByInviteCode(inviteCode)
+                mealGroupService.getGroupByInviteCode(inviteCode.trim().toUpperCase())
         );
     }
 
     // Update a meal group
     @PutMapping("/{id}")
     public ResponseEntity<MealGroupResponse> updateGroup(
-            @PathVariable Long id,
+            @PathVariable @Positive Long id,
             @Valid @RequestBody MealGroupRequest request) {
 
         return ResponseEntity.ok(
@@ -69,7 +73,7 @@ public class MealGroupController {
 
     // Delete a meal group
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteGroup(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteGroup(@PathVariable @Positive Long id) {
 
         mealGroupService.deleteGroup(id);
 
