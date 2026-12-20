@@ -6,6 +6,8 @@ import com.mealmanager.MealManagementSystem.dto.PeriodResponse;
 import com.mealmanager.MealManagementSystem.service.PeriodService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import org.springframework.validation.annotation.Validated;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Validated
 @RestController
 @RequestMapping("/api/v1/periods")
 @RequiredArgsConstructor
@@ -33,7 +36,7 @@ public class PeriodController {
     // Get all periods of a group
     @GetMapping("/group/{mealGroupId}")
     public ResponseEntity<List<PeriodResponse>> getPeriodsByGroup(
-            @PathVariable Long mealGroupId) {
+            @PathVariable @Positive Long mealGroupId) {
 
         return ResponseEntity.ok(
                 periodService.getPeriodsByGroup(mealGroupId));
@@ -42,7 +45,7 @@ public class PeriodController {
     // Get active period of a group
     @GetMapping("/group/{mealGroupId}/active")
     public ResponseEntity<PeriodResponse> getActivePeriod(
-            @PathVariable Long mealGroupId) {
+            @PathVariable @Positive Long mealGroupId) {
 
         return ResponseEntity.ok(
                 periodService.getActivePeriod(mealGroupId));
@@ -51,7 +54,7 @@ public class PeriodController {
     // Get period by ID
     @GetMapping("/{id}")
     public ResponseEntity<PeriodResponse> getPeriodById(
-            @PathVariable Long id) {
+            @PathVariable @Positive Long id) {
 
         return ResponseEntity.ok(periodService.getPeriodById(id));
     }
@@ -59,7 +62,7 @@ public class PeriodController {
     // Update period
     @PutMapping("/{id}")
     public ResponseEntity<PeriodResponse> updatePeriod(
-            @PathVariable Long id,
+            @PathVariable @Positive Long id,
             @Valid @RequestBody PeriodRequest request) {
 
         return ResponseEntity.ok(
@@ -69,14 +72,14 @@ public class PeriodController {
     // Close period
     @PatchMapping("/{id}/close")
     public ResponseEntity<PeriodResponse> closePeriod(
-            @PathVariable Long id) {
+            @PathVariable @Positive Long id) {
 
         return ResponseEntity.ok(periodService.closePeriod(id));
     }
 
     @PatchMapping("/{id}/activate")
     public ResponseEntity<PeriodResponse> activatePeriod(
-            @PathVariable Long id) {
+            @PathVariable @Positive Long id) {
 
         return ResponseEntity.ok(periodService.activatePeriod(id));
     }
@@ -84,7 +87,7 @@ public class PeriodController {
     // Delete period
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePeriod(
-            @PathVariable Long id) {
+            @PathVariable @Positive Long id) {
 
         periodService.deletePeriod(id);
 
