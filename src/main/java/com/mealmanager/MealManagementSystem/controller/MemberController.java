@@ -6,6 +6,8 @@ import com.mealmanager.MealManagementSystem.dto.MemberResponse;
 import com.mealmanager.MealManagementSystem.service.MemberService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import org.springframework.validation.annotation.Validated;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Validated
 @RestController
 @RequestMapping("/api/v1/members")
 @RequiredArgsConstructor
@@ -30,10 +33,19 @@ public class MemberController {
                 .body(memberService.addMember(request));
     }
 
+    // Add creator member
+    @PostMapping("/creator")
+    public ResponseEntity<MemberResponse> addCreatorMember(
+            @Valid @RequestBody MemberRequest request) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(memberService.addCreatorMember(request));
+    }
+
     // Get all members of a group
     @GetMapping("/group/{mealGroupId}")
     public ResponseEntity<List<MemberResponse>> getMembersByGroup(
-            @PathVariable Long mealGroupId) {
+            @PathVariable @Positive Long mealGroupId) {
 
         return ResponseEntity.ok(
                 memberService.getMembersByGroup(mealGroupId));
@@ -42,7 +54,7 @@ public class MemberController {
     // Get active members of a group
     @GetMapping("/group/{mealGroupId}/active")
     public ResponseEntity<List<MemberResponse>> getActiveMembersByGroup(
-            @PathVariable Long mealGroupId) {
+            @PathVariable @Positive Long mealGroupId) {
 
         return ResponseEntity.ok(
                 memberService.getActiveMembersByGroup(mealGroupId));
@@ -51,7 +63,7 @@ public class MemberController {
     // Get member by ID
     @GetMapping("/{id}")
     public ResponseEntity<MemberResponse> getMemberById(
-            @PathVariable Long id) {
+            @PathVariable @Positive Long id) {
 
         return ResponseEntity.ok(memberService.getMemberById(id));
     }
@@ -59,7 +71,7 @@ public class MemberController {
     // Update member
     @PutMapping("/{id}")
     public ResponseEntity<MemberResponse> updateMember(
-            @PathVariable Long id,
+            @PathVariable @Positive Long id,
             @Valid @RequestBody MemberRequest request) {
 
         return ResponseEntity.ok(
@@ -69,7 +81,7 @@ public class MemberController {
     // Deactivate member
     @PatchMapping("/{id}/deactivate")
     public ResponseEntity<MemberResponse> deactivateMember(
-            @PathVariable Long id) {
+            @PathVariable @Positive Long id) {
 
         return ResponseEntity.ok(
                 memberService.deactivateMember(id));
@@ -78,7 +90,7 @@ public class MemberController {
     // Activate member
     @PatchMapping("/{id}/activate")
     public ResponseEntity<MemberResponse> activateMember(
-            @PathVariable Long id) {
+            @PathVariable @Positive Long id) {
 
         return ResponseEntity.ok(memberService.activateMember(id));
     }
@@ -86,7 +98,7 @@ public class MemberController {
     // Permanently delete member
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMember(
-            @PathVariable Long id) {
+            @PathVariable @Positive Long id) {
 
         memberService.deleteMember(id);
 
