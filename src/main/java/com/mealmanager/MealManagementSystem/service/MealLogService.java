@@ -305,13 +305,25 @@ public class MealLogService {
         if (mealLogRepository
                 .findByPeriod_IdAndMember_IdAndDate(
                         periodId, memberId, date
-                ).isEmpty()) {
+                ).isPresent()) {
 
             throw new DuplicateResourceException(
                     "Meal log already exists for this member on this date."
             );
         }
     }
+
+    /*
+     * .isEmpty() throwing exception as duplicate though there is no meallog record.
+     * {
+     * "status": 409,
+     * "error": "Conflict",
+     * "message": "Meal log already exists for this member on this date.",
+     * "timestamp": "2026-12-22T09:26:48.5465688",
+     * "path": "/api/v1/meal-logs"
+     * }
+     * * We updated that with .isPresent()
+     */
 
     // Check duplicate meal log excluding current record
     private void checkDuplicateMealLogExcludingId(
