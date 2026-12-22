@@ -16,13 +16,13 @@ Spring Boot and PostgreSQL backend service for managing shared meal groups, memb
 - **DTOs & Validation:** Request/Response DTOs, balance/summary DTOs (`MemberBalanceResponse`, `PeriodSummaryResponse`), and validation annotations.
 - **Exception Handling:** Custom domain exceptions (`ResourceNotFoundException`, `DuplicateResourceException`, `BusinessRuleException`, `BadRequestException`) and `GlobalExceptionHandler`.
 - **Service Layer:** `MealGroupService`, `MemberService`, `PeriodService`, `DepositService`, `BazarExpenseService`, `MealLogService`, and `PeriodSummaryService` (`BigDecimal` with `RoundingMode.HALF_UP`).
-
+- **REST Controllers:** `@RestController` endpoints with `@Valid` for all resources and period summaries.
+- **Service & Handler Fixes:**
+  - Fix `MealLogService.checkDuplicateMealLogExcludingId` to exclude the current record ID (`!log.getId().equals(id)`).
+  - Unify period status casing (`active` vs `ACTIVE`) and `Optional<Period>` repository return type in `PeriodService`.
+  - Add `updatedAt` mapping in `MemberService` and a fallback `Exception.class` handler in `GlobalExceptionHandler`.
+- **API Unit/integration Testing**
 ### Remaining for Production
-- [ ] **REST Controllers:** `@RestController` endpoints with `@Valid` for all resources and period summaries.
-- [ ] **Service & Handler Fixes:**
-    - Fix `MealLogService.checkDuplicateMealLogExcludingId` to exclude the current record ID (`!log.getId().equals(id)`).
-    - Unify period status casing (`active` vs `ACTIVE`) and `Optional<Period>` repository return type in `PeriodService`.
-    - Add `updatedAt` mapping in `MemberService` and a fallback `Exception.class` handler in `GlobalExceptionHandler`.
 - [ ] **Security & Authorization:** Spring Security authentication and group role checks (`ADMIN` vs `MEMBER`).
-- [ ] **Testing & API Docs:** Unit/integration tests (especially `PeriodSummaryService`), Postman collection, and OpenAPI/Swagger docs.
+- [ ] **API Docs:** Postman collection, and OpenAPI/Swagger docs.
 - [ ] **Production Hardening:** Externalized env config (`application-prod.yml`), schema migrations, CORS policy, structured logging, and containerization.
