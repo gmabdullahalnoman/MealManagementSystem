@@ -94,6 +94,17 @@ public class MealLogService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<MealLogResponse> getMealLogsByGroup(Long mealGroupId) {
+
+        findMealGroupById(mealGroupId);
+
+        return mealLogRepository.findByPeriod_MealGroup_Id(mealGroupId)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
     // Get meal logs of a member within a period
     @Transactional(readOnly = true)
     public List<MealLogResponse> getMealLogsByMemberAndPeriod(
