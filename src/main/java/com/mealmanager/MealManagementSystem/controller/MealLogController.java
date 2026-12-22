@@ -16,7 +16,7 @@ import java.util.List;
 
 @Validated
 @RestController
-@RequestMapping("/api/v1/meal-logs")
+@RequestMapping("/api/v1/meallogs")
 @RequiredArgsConstructor
 public class MealLogController {
 
