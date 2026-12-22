@@ -23,6 +23,8 @@ public interface MealLogRepository extends JpaRepository<MealLog, Long> {
     // Find meal logs for a specific date in a period
     List<MealLog> findByPeriod_IdAndDate(Long periodId, LocalDate date);
 
+    List<MealLog> findByPeriod_MealGroup_Id(Long mealGroupId);
+
     // Calculate total meals of a member in a period
     @Query("""
         SELECT COALESCE(SUM(m.mealCount), 0)
