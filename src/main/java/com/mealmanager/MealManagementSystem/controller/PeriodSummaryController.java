@@ -1,0 +1,39 @@
+
+package com.mealmanager.MealManagementSystem.controller;
+
+import com.mealmanager.MealManagementSystem.dto.MemberBalanceResponse;
+import com.mealmanager.MealManagementSystem.dto.PeriodSummaryResponse;
+import com.mealmanager.MealManagementSystem.service.PeriodSummaryService;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+@Validated
+@RestController
+@RequestMapping("/api/v1/periodsummaries")
+@RequiredArgsConstructor
+public class PeriodSummaryController {
+
+    private final PeriodSummaryService periodSummaryService;
+
+    // Get complete period summary
+    @GetMapping("/{periodId}")
+    public PeriodSummaryResponse getPeriodSummary(
+            @PathVariable @Positive Long periodId) {
+
+        return periodSummaryService.getPeriodSummary(periodId);
+    }
+
+    // Get individual member balance for a period
+    @GetMapping("/{periodId}/members/{memberId}")
+    public MemberBalanceResponse getMemberBalance(
+            @PathVariable @Positive Long periodId,
+            @PathVariable @Positive Long memberId) {
+
+        return periodSummaryService.getMemberBalance(
+                periodId,
+                memberId
+        );
+    }
+}
