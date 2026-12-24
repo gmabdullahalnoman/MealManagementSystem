@@ -38,7 +38,7 @@ Positive and negative balances will both be supported.
 Historical period summaries will remain available.
 
 ## Upcoming Tasks
-1. Create PeriodSummary entity and repository.
+1. Create PeriodSummary entity and repository. (Done)
 2. Update summary DTOs.
 3. Save final member summaries when a period is closed.
 4. Implement the manual settlement endpoint.
