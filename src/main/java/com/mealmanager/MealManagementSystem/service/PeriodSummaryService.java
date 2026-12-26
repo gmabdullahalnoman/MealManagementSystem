@@ -2,6 +2,7 @@ package com.mealmanager.MealManagementSystem.service;
 
 
 import com.mealmanager.MealManagementSystem.dto.MemberBalanceResponse;
+import com.mealmanager.MealManagementSystem.dto.PeriodSummaryRequest;
 import com.mealmanager.MealManagementSystem.dto.PeriodSummaryResponse;
 import com.mealmanager.MealManagementSystem.entity.Member;
 import com.mealmanager.MealManagementSystem.entity.Period;
@@ -319,6 +320,86 @@ public class PeriodSummaryService {
                 .toList();
 
         periodSummaryRepository.saveAll(summaries);
+    }
+    @Transactional
+    public MemberBalanceResponse settleMemberBalance(
+            Long periodId,
+            PeriodSummaryRequest request) {
+
+        Period period = findPeriodById(periodId);
+
+        if (!"completed".equals(period.getStatus())) {
+            throw new BadRequestException(
+                    "Settlement is allowed only for completed periods."
+            );
+        }
+
+        PeriodSummary summary = periodSummaryRepository
+                .findByPeriodIdAndMemberId(
+                        periodId,
+                        request.getMemberId()
+                )
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Period summary not found for this member."
+                ));
+
+        if (Boolean.TRUE.equals(summary.getSettlementRecorded())
+                || Boolean.TRUE.equals(summary.getCarriedForward())) {
+            throw new BadRequestException(
+                    "This member's balance has already been processed."
+            );
+        }
+
+        BigDecimal balance = summary.getClosingBalance();
+        BigDecimal amount = request.getSettlementAmount();
+
+        if (amount.compareTo(BigDecimal.ZERO) == 0) {
+            throw new BadRequestException(
+                    "Settlement amount cannot be zero."
+            );
+        }
+
+        if (balance.compareTo(BigDecimal.ZERO) == 0
+                || balance.signum() != amount.signum()) {
+            throw new BadRequestException(
+                    "Settlement amount must have the same sign as the balance."
+            );
+        }
+
+        if (amount.abs().compareTo(balance.abs()) > 0) {
+            throw new BadRequestException(
+                    "Settlement amount cannot exceed the outstanding balance."
+            );
+        }
+
+        summary.setSettlementAmount(
+                amount.setScale(MONEY_SCALE, ROUNDING_MODE)
+        );
+        summary.setSettlementDate(request.getSettlementDate());
+        summary.setSettlementRemark(request.getSettlementRemark());
+        summary.setSettlementRecorded(true);
+
+        periodSummaryRepository.save(summary);
+
+        BigDecimal remainingBalance = balance.subtract(amount)
+                .setScale(MONEY_SCALE, ROUNDING_MODE);
+
+        return MemberBalanceResponse.builder()
+                .memberId(summary.getMember().getId())
+                .memberName(summary.getMember().getName())
+                .periodId(periodId)
+                .totalMeals(summary.getTotalMeals())
+                .mealRate(summary.getMealRate())
+                .mealCost(summary.getMealCost())
+                .totalDeposits(summary.getTotalDeposits())
+                .balance(balance)
+                .openingBalance(summary.getOpeningBalance())
+                .closingBalance(balance)
+                .settlementAmount(amount)
+                .remainingBalance(remainingBalance)
+                .settlementRecorded(true)
+                .carriedForward(false)
+                .build();
     }
 }
 
