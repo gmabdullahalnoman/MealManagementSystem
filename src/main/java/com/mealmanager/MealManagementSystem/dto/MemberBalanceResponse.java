@@ -28,4 +28,16 @@ public class MemberBalanceResponse {
     private BigDecimal totalBazarExpense;
 
     private BigDecimal balance;
+
+    private BigDecimal openingBalance;
+
+    private BigDecimal closingBalance;
+
+    private BigDecimal settlementAmount;
+
+    private BigDecimal remainingBalance;
+
+    private Boolean settlementRecorded;
+
+    private Boolean carriedForward;
 }
