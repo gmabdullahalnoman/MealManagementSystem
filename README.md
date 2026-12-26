@@ -39,8 +39,8 @@ Historical period summaries will remain available.
 
 ## Upcoming Tasks
 1. Create PeriodSummary entity and repository. (Done)
-2. Update summary DTOs.
-3. Save final member summaries when a period is closed.
+2. Update summary DTOs. (Done)
+3. Save final member summaries when a period is closed. (Done)
 4. Implement the manual settlement endpoint.
 5. Implement the carry-forward endpoint.
 6. Update summary calculations to include opening and remaining balances.
