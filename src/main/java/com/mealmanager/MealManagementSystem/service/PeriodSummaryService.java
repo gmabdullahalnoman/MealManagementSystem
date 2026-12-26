@@ -10,6 +10,7 @@ import com.mealmanager.MealManagementSystem.entity.PeriodSummary;
 import com.mealmanager.MealManagementSystem.exception.BadRequestException;
 import com.mealmanager.MealManagementSystem.exception.ResourceNotFoundException;
 import com.mealmanager.MealManagementSystem.repository.*;
+import org.jspecify.annotations.NonNull;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -351,26 +352,7 @@ public class PeriodSummaryService {
         }
 
         BigDecimal balance = summary.getClosingBalance();
-        BigDecimal amount = request.getSettlementAmount();
-
-        if (amount.compareTo(BigDecimal.ZERO) == 0) {
-            throw new BadRequestException(
-                    "Settlement amount cannot be zero."
-            );
-        }
-
-        if (balance.compareTo(BigDecimal.ZERO) == 0
-                || balance.signum() != amount.signum()) {
-            throw new BadRequestException(
-                    "Settlement amount must have the same sign as the balance."
-            );
-        }
-
-        if (amount.abs().compareTo(balance.abs()) > 0) {
-            throw new BadRequestException(
-                    "Settlement amount cannot exceed the outstanding balance."
-            );
-        }
+        BigDecimal amount = getBigDecimal(request, balance);
 
         summary.setSettlementAmount(
                 amount.setScale(MONEY_SCALE, ROUNDING_MODE)
@@ -400,6 +382,30 @@ public class PeriodSummaryService {
                 .settlementRecorded(true)
                 .carriedForward(false)
                 .build();
+    }
+
+    private static @NonNull BigDecimal getBigDecimal(PeriodSummaryRequest request, BigDecimal balance) {
+        BigDecimal amount = request.getSettlementAmount();
+
+        if (amount.compareTo(BigDecimal.ZERO) == 0) {
+            throw new BadRequestException(
+                    "Settlement amount cannot be zero."
+            );
+        }
+
+        if (balance.compareTo(BigDecimal.ZERO) == 0
+                || balance.signum() != amount.signum()) {
+            throw new BadRequestException(
+                    "Settlement amount must have the same sign as the balance."
+            );
+        }
+
+        if (amount.abs().compareTo(balance.abs()) > 0) {
+            throw new BadRequestException(
+                    "Settlement amount cannot exceed the outstanding balance."
+            );
+        }
+        return amount;
     }
 }
 
