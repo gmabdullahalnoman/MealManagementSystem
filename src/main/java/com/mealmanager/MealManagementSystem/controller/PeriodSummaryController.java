@@ -2,8 +2,10 @@
 package com.mealmanager.MealManagementSystem.controller;
 
 import com.mealmanager.MealManagementSystem.dto.MemberBalanceResponse;
+import com.mealmanager.MealManagementSystem.dto.PeriodSummaryRequest;
 import com.mealmanager.MealManagementSystem.dto.PeriodSummaryResponse;
 import com.mealmanager.MealManagementSystem.service.PeriodSummaryService;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -34,6 +36,17 @@ public class PeriodSummaryController {
         return periodSummaryService.getMemberBalance(
                 periodId,
                 memberId
+        );
+    }
+
+    @PostMapping("/{periodId}/settlements")
+    public MemberBalanceResponse settleMemberBalance(
+            @PathVariable @Positive Long periodId,
+            @Valid @RequestBody PeriodSummaryRequest request) {
+
+        return periodSummaryService.settleMemberBalance(
+                periodId,
+                request
         );
     }
 }
