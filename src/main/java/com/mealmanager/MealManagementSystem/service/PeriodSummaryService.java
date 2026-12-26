@@ -5,6 +5,7 @@ import com.mealmanager.MealManagementSystem.dto.MemberBalanceResponse;
 import com.mealmanager.MealManagementSystem.dto.PeriodSummaryResponse;
 import com.mealmanager.MealManagementSystem.entity.Member;
 import com.mealmanager.MealManagementSystem.entity.Period;
+import com.mealmanager.MealManagementSystem.entity.PeriodSummary;
 import com.mealmanager.MealManagementSystem.exception.BadRequestException;
 import com.mealmanager.MealManagementSystem.exception.ResourceNotFoundException;
 import com.mealmanager.MealManagementSystem.repository.*;
@@ -33,6 +34,7 @@ public class PeriodSummaryService {
     private final MealLogRepository mealLogRepository;
     private final DepositRepository depositRepository;
     private final BazarExpenseRepository bazarExpenseRepository;
+    private final PeriodSummaryRepository periodSummaryRepository;
 
     // Holds period-level aggregate values
     private record PeriodTotals(
@@ -262,6 +264,61 @@ public class PeriodSummaryService {
                                 "Member not found with ID: " + id
                         )
                 );
+    }
+    @Transactional
+    public void saveFinalPeriodSummary(Period period) {
+
+        if (!periodSummaryRepository.findByPeriodId(period.getId()).isEmpty()) {
+            throw new BadRequestException(
+                    "Period summary has already been saved."
+            );
+        }
+
+        PeriodTotals totals = getPeriodTotals(period.getId());
+
+        List<PeriodSummary> summaries = memberRepository
+                .findByMealGroup_Id(period.getMealGroup().getId())
+                .stream()
+                .map(member -> {
+
+                    BigDecimal totalMeals = meal(
+                            mealLogRepository.getTotalMealByMemberAndPeriod(
+                                    member.getId(), period.getId()
+                            )
+                    );
+
+                    BigDecimal totalDeposits = money(
+                            depositRepository.getTotalDepositByMemberAndPeriod(
+                                    member.getId(), period.getId()
+                            )
+                    );
+
+                    BigDecimal mealCost = totalMeals
+                            .multiply(totals.mealRate())
+                            .setScale(MONEY_SCALE, ROUNDING_MODE);
+
+                    PeriodSummary summary = new PeriodSummary();
+
+                    summary.setPeriod(period);
+                    summary.setMember(member);
+                    summary.setOpeningBalance(BigDecimal.ZERO);
+                    summary.setTotalMeals(totalMeals);
+                    summary.setMealRate(totals.mealRate());
+                    summary.setMealCost(mealCost);
+                    summary.setTotalDeposits(totalDeposits);
+                    summary.setClosingBalance(
+                            totalDeposits.subtract(mealCost)
+                                    .setScale(MONEY_SCALE, ROUNDING_MODE)
+                    );
+                    summary.setSettlementAmount(BigDecimal.ZERO);
+                    summary.setSettlementRecorded(false);
+                    summary.setCarriedForward(false);
+
+                    return summary;
+                })
+                .toList();
+
+        periodSummaryRepository.saveAll(summaries);
     }
 }
 
