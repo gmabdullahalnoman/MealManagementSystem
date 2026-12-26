@@ -135,6 +135,7 @@ public class PeriodService {
     }
 
     // Close active period
+    @Transactional
     public PeriodResponse closePeriod(Long id) {
 
         Period period = findPeriodById(id);
@@ -144,6 +145,8 @@ public class PeriodService {
                     "Only active periods can be closed."
             );
         }
+
+        periodSummaryService.saveFinalPeriodSummary(period);
 
         period.setStatus("completed");
 
