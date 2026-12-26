@@ -23,6 +23,7 @@ public class PeriodService {
 
     private final PeriodRepository periodRepository;
     private final MealGroupRepository mealGroupRepository;
+    private final PeriodSummaryService periodSummaryService;
 
     // Create period
     public PeriodResponse createPeriod(PeriodRequest request) {
