@@ -27,4 +27,6 @@ public class PeriodSummaryResponse {
     private BigDecimal mealRate;
 
     private List<MemberBalanceResponse> memberBalances;
+
+    private Boolean summarySaved;
 }
