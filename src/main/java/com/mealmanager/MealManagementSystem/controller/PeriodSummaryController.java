@@ -8,8 +8,11 @@ import com.mealmanager.MealManagementSystem.service.PeriodSummaryService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Validated
 @RestController
@@ -47,6 +50,14 @@ public class PeriodSummaryController {
         return periodSummaryService.settleMemberBalance(
                 periodId,
                 request
+        );
+    }
+    @PostMapping("/{periodId}/carryforward")
+    public ResponseEntity<List<MemberBalanceResponse>> carryForwardBalances(
+            @PathVariable Long periodId) {
+
+        return ResponseEntity.ok(
+                periodSummaryService.carryForwardBalances(periodId)
         );
     }
 }
