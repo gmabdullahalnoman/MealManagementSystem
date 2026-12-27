@@ -42,8 +42,8 @@ Historical period summaries will remain available.
 2. Update summary DTOs. (Done)
 3. Save final member summaries when a period is closed. (Done)
 4. Implement the manual settlement endpoint. (Done)
-5. Implement the carry-forward endpoint.
-6. Update summary calculations to include opening and remaining balances.
+5. Implement the carry-forward endpoint. (Done)
+6. Update summary calculations to include opening and remaining balances. (In-Progress)
 7. Improve period activation and closure rules.
 8. Test the complete monthly workflow using Postman.
 
