@@ -194,7 +194,13 @@ public class PeriodSummaryService {
                 .multiply(mealRate)
                 .setScale(MONEY_SCALE, ROUNDING_MODE);
 
-        BigDecimal balance = totalDeposits
+        BigDecimal openingBalance = periodSummaryRepository
+                .findByPeriodIdAndMemberId(period.getId(), member.getId())
+                .map(PeriodSummary::getOpeningBalance)
+                .orElse(BigDecimal.ZERO);
+
+        BigDecimal balance = openingBalance
+                .add(totalDeposits)
                 .subtract(mealCost)
                 .setScale(MONEY_SCALE, ROUNDING_MODE);
 
@@ -207,6 +213,8 @@ public class PeriodSummaryService {
                 .mealCost(mealCost)
                 .totalDeposits(totalDeposits)
                 .totalBazarExpense(totalBazarExpense)
+                .openingBalance(openingBalance)
+                .closingBalance(balance)
                 .balance(balance)
                 .build();
     }
