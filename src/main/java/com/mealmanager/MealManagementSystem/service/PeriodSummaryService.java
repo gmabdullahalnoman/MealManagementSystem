@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -270,12 +271,6 @@ public class PeriodSummaryService {
     @Transactional
     public void saveFinalPeriodSummary(Period period) {
 
-        if (!periodSummaryRepository.findByPeriodId(period.getId()).isEmpty()) {
-            throw new BadRequestException(
-                    "Period summary has already been saved."
-            );
-        }
-
         PeriodTotals totals = getPeriodTotals(period.getId());
 
         List<PeriodSummary> summaries = memberRepository
@@ -299,22 +294,39 @@ public class PeriodSummaryService {
                             .multiply(totals.mealRate())
                             .setScale(MONEY_SCALE, ROUNDING_MODE);
 
-                    PeriodSummary summary = new PeriodSummary();
+                    PeriodSummary summary = periodSummaryRepository
+                            .findByPeriodIdAndMemberId(period.getId(), member.getId())
+                            .orElseGet(PeriodSummary::new);
+
+                    BigDecimal openingBalance = summary.getOpeningBalance() == null
+                            ? BigDecimal.ZERO
+                            : summary.getOpeningBalance();
 
                     summary.setPeriod(period);
                     summary.setMember(member);
-                    summary.setOpeningBalance(BigDecimal.ZERO);
+                    summary.setOpeningBalance(openingBalance);
                     summary.setTotalMeals(totalMeals);
                     summary.setMealRate(totals.mealRate());
                     summary.setMealCost(mealCost);
                     summary.setTotalDeposits(totalDeposits);
+
                     summary.setClosingBalance(
-                            totalDeposits.subtract(mealCost)
+                            openingBalance.add(totalDeposits)
+                                    .subtract(mealCost)
                                     .setScale(MONEY_SCALE, ROUNDING_MODE)
                     );
-                    summary.setSettlementAmount(BigDecimal.ZERO);
-                    summary.setSettlementRecorded(false);
-                    summary.setCarriedForward(false);
+
+                    if (summary.getSettlementAmount() == null) {
+                        summary.setSettlementAmount(BigDecimal.ZERO);
+                    }
+
+                    if (summary.getSettlementRecorded() == null) {
+                        summary.setSettlementRecorded(false);
+                    }
+
+                    if (summary.getCarriedForward() == null) {
+                        summary.setCarriedForward(false);
+                    }
 
                     return summary;
                 })
@@ -322,6 +334,7 @@ public class PeriodSummaryService {
 
         periodSummaryRepository.saveAll(summaries);
     }
+
     @Transactional
     public MemberBalanceResponse settleMemberBalance(
             Long periodId,
@@ -406,6 +419,90 @@ public class PeriodSummaryService {
             );
         }
         return amount;
+    }
+    @Transactional
+    public List<MemberBalanceResponse> carryForwardBalances(Long sourcePeriodId) {
+
+        Period sourcePeriod =findPeriodById(sourcePeriodId);
+        if (!"completed".equals(sourcePeriod.getStatus())) {
+            throw new BadRequestException("Only completed periods can carry forward balances.");
+        }
+
+        Long mealGroupId = sourcePeriod.getMealGroup().getId();
+
+        Period destinationPeriod = periodRepository
+                .findByMealGroup_IdAndStatus(mealGroupId, "active")
+                .orElseThrow(() -> new BadRequestException(
+                        "No active destination period found for this meal group."
+                ));
+
+        if (sourcePeriod.getId().equals(destinationPeriod.getId())) {
+            throw new BadRequestException("Source and destination periods cannot be the same.");
+        }
+
+        List<PeriodSummary> sourceSummaries =
+                periodSummaryRepository.findByPeriodId(sourcePeriodId);
+
+        List<MemberBalanceResponse> responses = new ArrayList<>();
+
+        for (PeriodSummary summary : sourceSummaries) {
+
+            if (Boolean.TRUE.equals(summary.getCarriedForward())) {
+                continue;
+            }
+
+            BigDecimal settlementAmount = summary.getSettlementAmount() == null
+                    ? BigDecimal.ZERO
+                    : summary.getSettlementAmount();
+
+            BigDecimal remainingBalance = summary.getClosingBalance()
+                    .subtract(settlementAmount)
+                    .setScale(MONEY_SCALE, ROUNDING_MODE);
+
+            if (remainingBalance.compareTo(BigDecimal.ZERO) == 0) {
+                continue;
+            }
+
+            PeriodSummary destinationSummary = periodSummaryRepository
+                    .findByPeriodIdAndMemberId(
+                            destinationPeriod.getId(),
+                            summary.getMember().getId()
+                    )
+                    .orElseGet(() -> {
+                        PeriodSummary newSummary = new PeriodSummary();
+                        newSummary.setPeriod(destinationPeriod);
+                        newSummary.setMember(summary.getMember());
+                        newSummary.setTotalMeals(BigDecimal.ZERO);
+                        newSummary.setMealRate(BigDecimal.ZERO);
+                        newSummary.setMealCost(BigDecimal.ZERO);
+                        newSummary.setTotalDeposits(BigDecimal.ZERO);
+                        newSummary.setClosingBalance(BigDecimal.ZERO);
+                        newSummary.setSettlementAmount(BigDecimal.ZERO);
+                        newSummary.setSettlementRecorded(false);
+                        newSummary.setCarriedForward(false);
+                        return newSummary;
+                    });
+
+            destinationSummary.setOpeningBalance(remainingBalance);
+            periodSummaryRepository.save(destinationSummary);
+
+            summary.setCarriedForward(true);
+            periodSummaryRepository.save(summary);
+
+            responses.add(MemberBalanceResponse.builder()
+                    .memberId(summary.getMember().getId())
+                    .memberName(summary.getMember().getName())
+                    .periodId(sourcePeriodId)
+                    .openingBalance(summary.getOpeningBalance())
+                    .closingBalance(summary.getClosingBalance())
+                    .settlementAmount(settlementAmount)
+                    .remainingBalance(remainingBalance)
+                    .settlementRecorded(Boolean.TRUE.equals(summary.getSettlementRecorded()))
+                    .carriedForward(true)
+                    .build());
+        }
+
+        return responses;
     }
 }
 
