@@ -10,6 +10,8 @@ application-local.properties
 .gitattributes
 mvnw.cmd
 mvnw
+desktop.ini
+src/test/**
 
 ### STS ###
 .apt_generated
