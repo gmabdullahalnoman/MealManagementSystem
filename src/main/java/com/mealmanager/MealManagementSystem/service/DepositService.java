@@ -93,7 +93,7 @@ public class DepositService {
 
         findMealGroupById(mealGroupId);
 
-        return depositRepository.findByMealGroupId(mealGroupId)
+        return depositRepository.findByMealGroup_Id(mealGroupId)
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
