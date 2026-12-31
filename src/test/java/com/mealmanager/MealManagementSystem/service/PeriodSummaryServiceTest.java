@@ -275,4 +275,37 @@ class PeriodSummaryServiceTest {
                 () -> periodSummaryService.settleMemberBalance(1L, request)
         );
     }
+    @Test
+    void settleMemberBalance_shouldRejectSettlementWhenBalanceIsZero() {
+        Period period = new Period();
+        period.setId(1L);
+        period.setStatus("completed");
+
+        Member member = new Member();
+        member.setId(1L);
+
+        PeriodSummary summary = new PeriodSummary();
+        summary.setPeriod(period);
+        summary.setMember(member);
+        summary.setClosingBalance(BigDecimal.ZERO);
+        summary.setSettlementAmount(BigDecimal.ZERO);
+        summary.setSettlementRecorded(false);
+        summary.setCarriedForward(false);
+
+        PeriodSummaryRequest request = new PeriodSummaryRequest();
+        request.setMemberId(1L);
+        request.setSettlementAmount(new BigDecimal("10.00"));
+        request.setSettlementDate(LocalDate.now());
+
+        when(periodRepository.findById(1L))
+                .thenReturn(Optional.of(period));
+
+        when(periodSummaryRepository.findByPeriodIdAndMemberId(1L, 1L))
+                .thenReturn(Optional.of(summary));
+
+        assertThrows(
+                BadRequestException.class,
+                () -> periodSummaryService.settleMemberBalance(1L, request)
+        );
+    }
 }
