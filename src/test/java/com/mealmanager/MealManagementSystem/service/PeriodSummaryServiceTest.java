@@ -1,0 +1,114 @@
+
+package com.mealmanager.MealManagementSystem.service;
+
+import com.mealmanager.MealManagementSystem.dto.MemberBalanceResponse;
+import com.mealmanager.MealManagementSystem.entity.MealGroup;
+import com.mealmanager.MealManagementSystem.entity.Member;
+import com.mealmanager.MealManagementSystem.entity.Period;
+import com.mealmanager.MealManagementSystem.entity.PeriodSummary;
+import com.mealmanager.MealManagementSystem.repository.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.math.BigDecimal;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class PeriodSummaryServiceTest {
+
+    @Mock
+    private PeriodRepository periodRepository;
+
+    @Mock
+    private MemberRepository memberRepository;
+
+    @Mock
+    private MealLogRepository mealLogRepository;
+
+    @Mock
+    private DepositRepository depositRepository;
+
+    @Mock
+    private BazarExpenseRepository bazarExpenseRepository;
+
+    @Mock
+    private PeriodSummaryRepository periodSummaryRepository;
+
+    @InjectMocks
+    private PeriodSummaryService periodSummaryService;
+
+    @Test
+    void getMemberBalance_shouldIncludeOpeningBalance() {
+
+        // Arrange
+        MealGroup mealGroup = new MealGroup();
+        mealGroup.setId(1L);
+
+        Period period = new Period();
+        period.setId(1L);
+        period.setMealGroup(mealGroup);
+
+        Member member = new Member();
+        member.setId(1L);
+        member.setName("Noman");
+        member.setMealGroup(mealGroup);
+
+        PeriodSummary summary = new PeriodSummary();
+        summary.setOpeningBalance(new BigDecimal("50.00"));
+
+        when(periodRepository.findById(1L))
+                .thenReturn(Optional.of(period));
+
+        when(memberRepository.findById(1L))
+                .thenReturn(Optional.of(member));
+
+        when(mealLogRepository.getTotalMealByPeriod(1L))
+                .thenReturn(new BigDecimal("10.00"));
+
+        when(bazarExpenseRepository.getTotalExpenseByPeriod(1L))
+                .thenReturn(new BigDecimal("150.00"));
+
+        when(depositRepository.getTotalDepositByPeriod(1L))
+                .thenReturn(new BigDecimal("200.00"));
+
+        when(mealLogRepository.getTotalMealByMemberAndPeriod(1L, 1L))
+                .thenReturn(new BigDecimal("10.00"));
+
+        when(depositRepository.getTotalDepositByMemberAndPeriod(1L, 1L))
+                .thenReturn(new BigDecimal("200.00"));
+
+        when(periodSummaryRepository.findByPeriodIdAndMemberId(1L, 1L))
+                .thenReturn(Optional.of(summary));
+
+        // Act
+        MemberBalanceResponse response =
+                periodSummaryService.getMemberBalance(1L, 1L);
+
+        // Assert
+        assertEquals(
+                0,
+                new BigDecimal("50.00").compareTo(response.getOpeningBalance())
+        );
+
+        assertEquals(
+                0,
+                new BigDecimal("150.00").compareTo(response.getMealCost())
+        );
+
+        assertEquals(
+                0,
+                new BigDecimal("100.00").compareTo(response.getClosingBalance())
+        );
+
+        assertEquals(
+                0,
+                new BigDecimal("100.00").compareTo(response.getBalance())
+        );
+    }
+}
