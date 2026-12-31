@@ -49,7 +49,7 @@ Historical period summaries will remain available.
 
 ## Remaining Development
 After completing the period summary improvements:
-- Unit and integration testing.
+- Unit and integration testing. (in progress)
 - Spring Security authentication and authorization.
 - API documentation using OpenAPI/Swagger.
 - Production configuration and environment management.
