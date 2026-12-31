@@ -12,6 +12,7 @@ mvnw.cmd
 mvnw
 desktop.ini
 src/test/**
+terminalTestsOutput.txt
 
 ### STS ###
 .apt_generated
