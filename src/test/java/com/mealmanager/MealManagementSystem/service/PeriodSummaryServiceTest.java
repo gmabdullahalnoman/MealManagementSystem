@@ -21,7 +21,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class PeriodSummaryServiceTest {
@@ -185,4 +185,29 @@ class PeriodSummaryServiceTest {
                 () -> periodSummaryService.settleMemberBalance(1L, request)
         );
     }
+    @Test
+    void settleMemberBalance_shouldRejectSettlementForActivePeriod() {
+        // Arrange
+        Period period = new Period();
+        period.setId(1L);
+        period.setStatus("active");
+
+        PeriodSummaryRequest request = new PeriodSummaryRequest();
+        request.setMemberId(1L);
+        request.setSettlementAmount(new BigDecimal("50.00"));
+        request.setSettlementDate(LocalDate.now());
+
+        when(periodRepository.findById(1L))
+                .thenReturn(Optional.of(period));
+
+        // Act & Assert
+        assertThrows(
+                BadRequestException.class,
+                () -> periodSummaryService.settleMemberBalance(1L, request)
+        );
+
+        verify(periodSummaryRepository, never())
+                .findByPeriodIdAndMemberId(1L, 1L);
+    }
+
 }
